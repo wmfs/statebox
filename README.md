@@ -177,7 +177,7 @@ Statebox runs state machines written in the [Amazon States Language](https://sta
 |---|---|---|
 | `Task` | `Resource`, `ResourceConfig`, `Catch` | `Resource` is `<type>:<name>`, e.g. `module:add`. See [Resources](#resources). `ResourceConfig` is a statebox extension that's passed to the resource's `init`. |
 | `Pass` | `Result` | With no `Result`, the state's input is passed through. |
-| `Choice` | `Choices`, `Default` | Rules are evaluated by [`@wmfs/asl-choice-processor`](https://github.com/wmfs/asl-choice-processor#readme), which documents every operator. If nothing matches and there's no `Default`, the execution fails with `States.NoChoiceMatched`. |
+| `Choice` | `Choices`, `Default` | Rules are evaluated by [`@wmfs/asl-choice-processor`](https://github.com/wmfs/asl-choice-processor#readme), which documents every operator. Invalid rules stop the state machine loading with a `ChoiceDefinitionError` that names the state machine, state and rule. If nothing matches and there's no `Default`, the execution fails with `States.NoChoiceMatched`. |
 | `Wait` | `Seconds`, `SecondsPath`, `Timestamp`, `TimestampPath` | |
 | `Succeed` | | |
 | `Fail` | `Error`, `Cause` | |
@@ -273,7 +273,7 @@ Resources can fail with their own errors: `context.sendTaskFailure({ error: 'MyE
 - **Task timeouts:** `TimeoutSeconds`, `TimeoutSecondsPath`, `HeartbeatSeconds` and `HeartbeatSecondsPath`.
 - **`ResultPath` on `Catch`:** the error isn't added to the state's input.
 - **Newer `Map` fields:** `ItemProcessor` (use `Iterator`), `ItemSelector`, `MaxConcurrency`, `ItemReader`, `ItemBatcher`, `ResultWriter` and `ToleratedFailure*`.
-- **The Context Object:** `$$.` Paths, e.g. `$$.Execution.Name`.
+- **The Context Object:** `$$.` Paths, e.g. `$$.Execution.Name`. A Choice rule that uses one fails to load.
 - **`Fail` paths:** `ErrorPath` and `CausePath`.
 - **JSONata:** `QueryLanguage: "JSONata"`, `Arguments`, `Output`, `Assign` and variables.
 
