@@ -73,6 +73,32 @@ describe('Choice state definition errors', function () {
     expect(err.message).to.match(/^Invalid Choice state 'Decide' in state machine 'withBranches[^']*': Choices\[0\]: Variable must be a Path/)
   })
 
+  describe('$$ Context Object Paths (not supported by statebox yet)', () => {
+    const cases = [
+      ['Variable', { Variable: '$$.Execution.Name', StringEquals: 'x', Next: 'Done' }, 'Choices[0]: Variable "$$.Execution.Name"'],
+      ['...Path operator', { Variable: '$.n', NumericLessThanPath: '$$.Execution.Input.max', Next: 'Done' }, 'Choices[0]: NumericLessThanPath "$$.Execution.Input.max"'],
+      ['nested rule', { And: [{ Variable: '$.a', IsPresent: true }, { Not: { Variable: '$$.State.Name', StringEquals: 'x' } }], Next: 'Done' }, 'Choices[0].And[1].Not: Variable "$$.State.Name"']
+    ]
+
+    cases.forEach(([label, rule, where], i) => {
+      it(`fail to load in a ${label}`, async () => {
+        const err = await createError({ [`contextPath${i}`]: choiceMachine({ Choices: [rule], Default: 'Done' }) })
+
+        expect(err.name).to.equal('ChoiceDefinitionError')
+        expect(err.message).to.equal(
+          `Invalid Choice state 'Decide' in state machine 'contextPath${i}': ${where} uses a $$ Context Object Path, which statebox doesn't support yet`
+        )
+        expect(err.stateName).to.equal('Decide')
+      })
+    })
+
+    it('allow a single $ Path that contains "$$" later on', async () => {
+      await statebox.createStateMachines({
+        dollarsInName: choiceMachine({ Choices: [{ Variable: '$.price$$', IsPresent: true, Next: 'Done' }], Default: 'Done' })
+      }, {})
+    })
+  })
+
   it('still creates valid Choice states', async () => {
     await statebox.createStateMachines({
       validChoice: choiceMachine({ Choices: [{ Variable: '$.n', NumericGreaterThan: 3, Next: 'Done' }], Default: 'Done' })
