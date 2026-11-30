@@ -1,3 +1,32 @@
+## [2.0.0](https://github.com/wmfs/statebox/compare/v1.127.0...v2.0.0) (2026-11-30)
+
+### ⚠ BREAKING CHANGES
+
+* state machines with invalid Choice rules (unknown or
+multiple operators, wrong comparison value types such as StringEquals: null
+or NumericEquals: "5", non-boolean Is* values, missing Next, a Variable that
+isn't a Path, or $$ Context Object Paths) now fail to load with a
+ChoiceDefinitionError naming the state machine and state. Comparisons no
+longer coerce types, so values of the wrong type fall through to the next
+rule or Default. See the asl-choice-processor 2.0 upgrade notes.
+
+### New Feature(s) :rocket:
+
+* name the state machine and state in Choice definition errors [sc-34536] ([#684](https://github.com/wmfs/statebox/issues/684)) ([fc39f3d](https://github.com/wmfs/statebox/commit/fc39f3dc320fa7c6d79a9fa1e2a06977c1d1e55c))
+
+### Documentation Changes :memo:
+
+* document supported States Language features, gaps and API [sc-34557] ([#685](https://github.com/wmfs/statebox/issues/685)) ([fa8a825](https://github.com/wmfs/statebox/commit/fa8a825cd73acf6daf57f7ffcc2c74b3e5cd6423))
+
+### Build system dependencies :hammer:
+
+* **deps-dev:** update dependency axios to v1.21.1 ([#681](https://github.com/wmfs/statebox/issues/681)) ([a99a5b8](https://github.com/wmfs/statebox/commit/a99a5b871103f8f8c1dd956a6a59bb3d6c658c93))
+
+### CICD Configuration Changes :construction_worker:
+
+* add tymly-ci commit check [sc-34622] ([be0f0da](https://github.com/wmfs/statebox/commit/be0f0da8a10e4b3293f8dba18408f6a9e4d2eade))
+* use wmfs/tymly-ci@1 [sc-34622] ([#687](https://github.com/wmfs/statebox/issues/687)) ([fff2274](https://github.com/wmfs/statebox/commit/fff22742cde1c09856b5545daf6589c772ed33f7))
+
 ## [1.127.0](https://github.com/wmfs/statebox/compare/v1.126.2...v1.127.0) (2026-11-17)
 
 ### New Feature(s) :rocket:
